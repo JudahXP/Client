@@ -198,7 +198,7 @@ export function AccountScreen({ launcher }: { launcher: Launcher }) {
               <input
                 value={usernameSkinQuery}
                 onChange={(e) => setUsernameSkinQuery(e.target.value)}
-                placeholder="Search username skin..."
+                placeholder="Username, UUID, or skin URL..."
               />
             </label>
             <button

@@ -32,6 +32,7 @@ export function titleCaseHint(value: string): string {
 
 export function niceLoader(loader: string): string {
   if (!loader) return 'Vanilla';
+  if (loader.toLowerCase() === 'neoforge') return 'NeoForge';
   return loader.charAt(0).toUpperCase() + loader.slice(1);
 }
 

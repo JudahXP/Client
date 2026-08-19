@@ -6,11 +6,14 @@ A clean, modern Minecraft launcher for macOS, Windows, and Linux — built with
 ## Features
 
 - **Instances** — isolated profiles with per-instance mods, texture packs, shaders, and memory.
-- **Content browser** — search and install Modrinth content (with required-dependency resolution).
+- **Loaders** — Vanilla, Fabric, Quilt, Forge, and NeoForge.
+  - Fabric/Quilt resolve their loader profiles from Meta.
+  - Forge/NeoForge run the official installer once, then launch from the generated profile.
+- **Content browser** — search and install Modrinth content (with required-dependency resolution), plus CurseForge search with a bundled API key.
 - **Server browser** — live status, tags, regions, and one-click join.
-- **Skins** — import by username or PNG, preview in 3D, and wear in Minecraft.
+- **Skins** — import by username, UUID, or URL — or PNG upload — preview in 3D, and wear in Minecraft.
 - **Capes** — upload, favorite, and install cape support.
-- **Microsoft login** — device-code flow with multi-account support.
+- **Microsoft login** — device-code flow (with a bundled Azure public-client app ID) and multi-account support.
 - **Launch logs** — live, filterable game output.
 
 ## Project layout
@@ -45,9 +48,11 @@ The macOS DMG is produced under `src-tauri/target/release/bundle/dmg/`.
 
 ## Notes
 
-- Requires a Java runtime (Java 21+) to launch Minecraft.
-- Microsoft login requires a registered Azure public-client application ID
-  (set in **Account → Login Setup**, or via the `CODERO_MS_CLIENT_ID` env var).
-- CurseForge browsing requires a `CURSEFORGE_API_KEY` environment variable.
-- The bundled `Inter` variable font is distributed under the SIL Open Font License
-  (see `public/fonts/INTER-LICENSE.txt`).
+- Requires a Java runtime to launch Minecraft (Java 21+ recommended; newer versions of Forge/NeoForge require it).
+- Microsoft login uses a bundled Azure public-client application ID by default.
+  Override it with the `CODERO_MS_CLIENT_ID` environment variable or **Account → Login Setup**.
+- CurseForge browsing uses a bundled API key by default. Override with the
+  `CURSEFORGE_API_KEY` environment variable if you have your own key.
+- Fonts: Inter (SIL OFL) is bundled for UI text, with Minecraft-style
+  `Minecraft Ten` and `Small Caps` faces for display and label text
+  (see `public/fonts/`).

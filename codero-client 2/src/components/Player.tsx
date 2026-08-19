@@ -10,7 +10,7 @@ const DIMENSIONS: Record<ViewerSize, { w: number; h: number; zoom: number }> = {
   tiny: { w: 64, h: 64, zoom: 0.24 },
 };
 
-/** A player head avatar sourced from mc-heads.net. */
+/** A player head avatar sourced from mc-heads.net with a local fallback. */
 export function PlayerHead({ username, className = '' }: { username: string; className?: string }) {
   return (
     <img
@@ -18,6 +18,10 @@ export function PlayerHead({ username, className = '' }: { username: string; cla
       src={`https://mc-heads.net/avatar/${safeSkinName(username || 'Player')}/64`}
       alt=""
       loading="lazy"
+      onError={(e) => {
+        e.currentTarget.onerror = null;
+        e.currentTarget.src = '/default-steve-full.png';
+      }}
     />
   );
 }

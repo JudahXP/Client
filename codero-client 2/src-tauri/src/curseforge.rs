@@ -3,6 +3,9 @@ use serde::{Deserialize, Serialize};
 
 const CURSEFORGE_API: &str = "https://api.curseforge.com/v1";
 const MINECRAFT_GAME_ID: u32 = 432;
+/// Bundled default API key so the browser works out of the box. Prefer the
+/// `CURSEFORGE_API_KEY` environment variable when present (it wins).
+const DEFAULT_CURSEFORGE_API_KEY: &str = "$2a$10$nQfT.6SM4S0nExxptRr7le6wPnTRZN3LExm4.UAn3e.cq7cLoBSZW";
 
 #[derive(Debug, Deserialize)]
 pub struct CurseForgeSearchRequest {
@@ -60,13 +63,16 @@ pub async fn search_curseforge(req: CurseForgeSearchRequest) -> Result<Vec<Curse
 
 async fn search_curseforge_inner(req: CurseForgeSearchRequest) -> Result<Vec<CurseForgeProject>> {
     let api_key = if req.api_key.trim().is_empty() {
-        std::env::var("CURSEFORGE_API_KEY").unwrap_or_default()
+        std::env::var("CURSEFORGE_API_KEY")
+            .ok()
+            .filter(|v| !v.trim().is_empty())
+            .unwrap_or_else(|| DEFAULT_CURSEFORGE_API_KEY.to_string())
     } else {
         req.api_key.clone()
     };
 
     if api_key.trim().is_empty() {
-        return Err(anyhow!("CurseForge is not connected in this release build yet."));
+        return Err(anyhow!("CurseForge is not connected. Set the CURSEFORGE_API_KEY environment variable."));
     }
 
     let client = reqwest::Client::new();

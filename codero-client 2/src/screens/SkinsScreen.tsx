@@ -32,7 +32,7 @@ export function SkinsScreen({ launcher }: { launcher: Launcher }) {
       <div className="panel-head">
         <div>
           <h2>Skin Library</h2>
-          <p>Import skins by username or PNG upload, preview them, then wear them in Minecraft.</p>
+          <p>Import skins by username, UUID, or URL — or upload a PNG — then preview and wear them.</p>
         </div>
         <div className="topbar__actions">
           <CustomSelect
@@ -59,7 +59,7 @@ export function SkinsScreen({ launcher }: { launcher: Launcher }) {
             onChange={(e) => setSkinDisplayName(e.target.value)}
             placeholder="Name this skin..."
           />
-          <label>Copy by username</label>
+          <label>Add from username, UUID, or URL</label>
           <div className="inline-action">
             <SearchSuggest
               value={usernameSkinQuery}
