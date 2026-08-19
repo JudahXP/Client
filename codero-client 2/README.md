@@ -1,36 +1,53 @@
-# Codero Client Release 24
+# Codero Client
 
-Mac-focused Minecraft launcher/client prototype.
+A clean, modern Minecraft launcher for macOS, Windows, and Linux — built with
+[Tauri 2](https://tauri.app), React 19, TypeScript, and Rust.
+
+## Features
+
+- **Instances** — isolated profiles with per-instance mods, texture packs, shaders, and memory.
+- **Content browser** — search and install Modrinth content (with required-dependency resolution).
+- **Server browser** — live status, tags, regions, and one-click join.
+- **Skins** — import by username or PNG, preview in 3D, and wear in Minecraft.
+- **Capes** — upload, favorite, and install cape support.
+- **Microsoft login** — device-code flow with multi-account support.
+- **Launch logs** — live, filterable game output.
+
+## Project layout
+
+```
+src/
+  App.tsx                # Shell: dock, sidebar, topbar, status bar, modals
+  index.css              # Design system (tokens, components, layouts, motion)
+  types.ts               # Shared TypeScript types
+  hooks/useLauncher.ts   # All launcher state and backend interactions
+  components/            # Reusable UI (buttons, selects, cards, player viewers)
+  screens/               # One module per launcher page
+  lib/                   # Constants, formatting, and skin validation
+src-tauri/src/           # Rust backend (auth, instances, launch, content, servers)
+```
 
 ## Run in development
 
 ```bash
-cd ~/Downloads/codero-client
-rm -rf node_modules package-lock.json
 npm install
 npm run tauri:dev
 ```
 
-## Build DMG
+## Build
 
 ```bash
-cd ~/Downloads/codero-client
-rm -rf node_modules package-lock.json
-npm install
-npm run tauri:build
+npm run build      # frontend only (vite)
+npm run tauri:build # full desktop bundle
 ```
 
-The DMG is created under:
+The macOS DMG is produced under `src-tauri/target/release/bundle/dmg/`.
 
-```text
-src-tauri/target/release/bundle/dmg/
-```
+## Notes
 
-## Release 24 notes
-
-- Uses the uploaded `icon.png` as the macOS bundle icon source.
-- Reworks the home Play button into a stable split control with an instance selector dropdown.
-- Fixes bottom-left profile head crop so it shows upper body/head instead of feet.
-- Adds stronger skin-card fallback rendering so imported skins do not appear blank if the 3D canvas fails.
-- Improves skin library scaling, browser filter spacing, dropdown sizing, mod-list clipping, and button spacing.
-- Keeps the in-app logo separate from the macOS bundle icon.
+- Requires a Java runtime (Java 21+) to launch Minecraft.
+- Microsoft login requires a registered Azure public-client application ID
+  (set in **Account → Login Setup**, or via the `CODERO_MS_CLIENT_ID` env var).
+- CurseForge browsing requires a `CURSEFORGE_API_KEY` environment variable.
+- The bundled `Inter` variable font is distributed under the SIL Open Font License
+  (see `public/fonts/INTER-LICENSE.txt`).

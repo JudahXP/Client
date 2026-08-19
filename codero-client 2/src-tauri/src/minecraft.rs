@@ -12,7 +12,7 @@ use std::time::Instant;
 
 const VERSION_MANIFEST: &str = "https://piston-meta.mojang.com/mc/game/version_manifest_v2.json";
 const FABRIC_LOADERS: &str = "https://meta.fabricmc.net/v2/versions/loader";
-const USER_AGENT: &str = "CoderoClient/1.0.26";
+const USER_AGENT: &str = "CoderoClient/1.0.27";
 
 static RUNNING_GAMES: LazyLock<Mutex<HashMap<String, u32>>> = LazyLock::new(|| Mutex::new(HashMap::new()));
 
@@ -478,7 +478,7 @@ fn build_java_command(
     cmd.push(format!("-Xmx{}M", ram_mb));
     cmd.push(format!("-Djava.library.path={}", runtime.natives_dir.display()));
     cmd.push("-Dminecraft.launcher.brand=codero-client".to_string());
-    cmd.push("-Dminecraft.launcher.version=release26".to_string());
+    cmd.push("-Dminecraft.launcher.version=release27".to_string());
     cmd.push("-cp".to_string());
     cmd.push(classpath);
     cmd.push(runtime.main_class.clone());

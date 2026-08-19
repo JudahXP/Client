@@ -7,7 +7,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 const MODRINTH_API: &str = "https://api.modrinth.com/v2";
-const USER_AGENT: &str = "CoderoClient/1.0.26 (Minecraft client; contact: Codero Devs)";
+const USER_AGENT: &str = "CoderoClient/1.0.27 (Minecraft client; contact: Codero Devs)";
 
 #[derive(Debug, Deserialize)]
 pub struct ModrinthSearchRequest {
