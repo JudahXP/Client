@@ -3,7 +3,7 @@ use anyhow::Result;
 use serde::{Deserialize, Serialize};
 
 const STATUS_API: &str = "https://api.mcsrvstat.us/3";
-const USER_AGENT: &str = "CoderoClient/1.0.26 (server-browser)";
+const USER_AGENT: &str = "CoderoClient/1.0.27 (server-browser)";
 const MODRINTH_SEARCH: &str = "https://api.modrinth.com/v2/search";
 
 #[derive(Debug, Deserialize)]

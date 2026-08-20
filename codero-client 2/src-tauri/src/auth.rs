@@ -6,6 +6,11 @@ use base64::{engine::general_purpose::STANDARD as BASE64_STANDARD, Engine as _};
 use std::fs;
 use std::process::Command;
 
+/// Bundled default Microsoft public-client Application ID so device-code login
+/// works out of the box. `CODERO_MS_CLIENT_ID` (env) or the saved
+/// `ms-client-id.txt` file take precedence when present.
+const DEFAULT_MICROSOFT_CLIENT_ID: &str = "71241d08-e7e6-4de1-a1cf-b4c5242369e1";
+
 const DEVICE_CODE_URL: &str = "https://login.microsoftonline.com/consumers/oauth2/v2.0/devicecode";
 const TOKEN_URL: &str = "https://login.microsoftonline.com/consumers/oauth2/v2.0/token";
 const XBL_AUTH_URL: &str = "https://user.auth.xboxlive.com/user/authenticate";
@@ -18,8 +23,13 @@ fn microsoft_client_id() -> String {
     std::env::var("CODERO_MS_CLIENT_ID")
         .ok()
         .filter(|v| !v.trim().is_empty())
-        .or_else(|| std::fs::read_to_string(instances::app_dir().join("ms-client-id.txt")).ok().map(|v| v.trim().to_string()).filter(|v| !v.is_empty()))
-        .unwrap_or_default()
+        .or_else(|| {
+            std::fs::read_to_string(instances::app_dir().join("ms-client-id.txt"))
+                .ok()
+                .map(|v| v.trim().to_string())
+                .filter(|v| !v.is_empty())
+        })
+        .unwrap_or_else(|| DEFAULT_MICROSOFT_CLIENT_ID.to_string())
 }
 
 #[derive(Debug, Serialize, Deserialize, Clone)]
@@ -141,6 +151,11 @@ struct MinecraftSkin {
 #[derive(Debug, Deserialize)]
 struct MojangNameProfile {
     id: String,
+    name: String,
+}
+
+#[derive(Debug, Deserialize)]
+struct MojangSessionProfile {
     name: String,
 }
 
@@ -623,13 +638,62 @@ pub fn import_skin_file(file_name: String, bytes: Vec<u8>, model: String, displa
 
 #[tauri::command]
 pub async fn import_skin_from_username(username: String, model: String) -> Result<SkinEntry, String> {
-    let username = username.trim().to_string();
-    if username.is_empty() || !username.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
-        return Err("Enter a valid Minecraft username.".to_string());
+    let input = username.trim().to_string();
+    if input.is_empty() {
+        return Err("Enter a Minecraft username, UUID, or skin URL.".to_string());
     }
     let client = reqwest::Client::builder().user_agent("CoderoClient/1.0.27").build().map_err(|e| e.to_string())?;
+
+    // Source 1: a UUID (32 hex chars, or 36 with hyphens).
+    if is_uuid(&input) {
+        let profile = client
+            .get(format!("https://sessionserver.mojang.com/session/minecraft/profile/{}", input))
+            .send()
+            .await
+            .map_err(|e| e.to_string())?
+            .error_for_status()
+            .map_err(|e| format!("Could not find that Minecraft UUID: {}", e))?
+            .json::<MojangSessionProfile>()
+            .await
+            .map_err(|e| e.to_string())?;
+        let bytes = client
+            .get(format!("https://minotar.net/skin/{}", profile.name))
+            .send()
+            .await
+            .map_err(|e| e.to_string())?
+            .error_for_status()
+            .map_err(|e| format!("Could not download skin: {}", e))?
+            .bytes()
+            .await
+            .map_err(|e| e.to_string())?
+            .to_vec();
+        return import_skin_file(format!("{}.png", profile.name), bytes, model, Some(profile.name.clone()));
+    }
+
+    // Source 2: a direct skin URL.
+    if input.starts_with("http://") || input.starts_with("https://") {
+        let bytes = client
+            .get(&input)
+            .send()
+            .await
+            .map_err(|e| e.to_string())?
+            .error_for_status()
+            .map_err(|e| format!("Could not download skin: {}", e))?
+            .bytes()
+            .await
+            .map_err(|e| e.to_string())?
+            .to_vec();
+        let file_name = input.rsplit('/').next().unwrap_or("skin.png").to_string();
+        let display = file_name.trim_end_matches(".png").to_string();
+        return import_skin_file(file_name, bytes, model, Some(display));
+    }
+
+    // Source 3: a Minecraft username.
+    if !input.chars().all(|c| c.is_ascii_alphanumeric() || c == '_') {
+        return Err("Enter a valid Minecraft username, UUID, or skin URL.".to_string());
+    }
     let profile = client
-        .get(format!("https://api.mojang.com/users/profiles/minecraft/{}", username))
+        .get(format!("https://api.mojang.com/users/profiles/minecraft/{}", input))
         .send()
         .await
         .map_err(|e| e.to_string())?
@@ -652,6 +716,19 @@ pub async fn import_skin_from_username(username: String, model: String) -> Resul
         .to_vec();
 
     import_skin_file(format!("{}.png", profile.name), bytes, model, Some(profile.name.clone()))
+}
+
+fn is_uuid(value: &str) -> bool {
+    let compact = value.replace('-', "");
+    if compact.len() != 32 || !compact.chars().all(|c| c.is_ascii_hexdigit()) {
+        return false;
+    }
+    if value.len() == 36 {
+        let parts: Vec<&str> = value.split('-').collect();
+        return parts.len() == 5
+            && parts.iter().map(|p| p.len()).collect::<Vec<_>>() == vec![8, 4, 4, 4, 12];
+    }
+    value.len() == 32
 }
 
 #[tauri::command]

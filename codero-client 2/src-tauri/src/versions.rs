@@ -75,9 +75,9 @@ async fn prepare_runtime_inner(req: PrepareRuntimeRequest) -> Result<RuntimeRepo
     let loader_note = match instance.loader.as_str() {
         "vanilla" => "Vanilla runtime metadata prepared. Play will download missing libraries/assets and launch.",
         "fabric" => "Fabric selected. Play will download Fabric loader metadata, libraries/assets, and launch.",
-        "forge" => "Forge selected. Forge installer-profile launch support is not enabled yet.",
-        "neoforge" => "NeoForge selected. NeoForge installer-profile launch support is not enabled yet.",
-        "quilt" => "Quilt selected. Quilt launch support is not enabled yet.",
+        "quilt" => "Quilt selected. Play will download Quilt loader metadata, libraries/assets, and launch.",
+        "forge" => "Forge selected. Play will run the Forge installer once, then download libraries/assets and launch.",
+        "neoforge" => "NeoForge selected. Play will run the NeoForge installer once, then download libraries/assets and launch.",
         other => return Err(anyhow!("Unsupported loader: {}", other)),
     };
 
